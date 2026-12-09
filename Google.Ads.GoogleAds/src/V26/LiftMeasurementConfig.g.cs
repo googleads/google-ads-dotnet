@@ -78,6 +78,15 @@ namespace Google.Ads.GoogleAds.V26.Resources {
   /// <summary>
   /// A Lift Measurement Configuration (LMC), which is a lift study. This groups
   /// all associated Brand Lift, Conversion Lift, and Search Lift measurements.
+  ///
+  /// Note: Queries against this resource return an empty stream (`results: []`)
+  /// if the customer account is not allowlisted for Lift measurement, if query
+  /// WHERE date filters fall outside the flight boundaries defined in
+  /// `lift_measurement_flight`, or if the study has not yet reached the minimum
+  /// reporting delay (7 days for Conversion Lift; 24-48 hours with sufficient
+  /// responses for Brand Lift). See
+  /// https://developers.google.com/google-ads/api/docs/experiments/lift-reporting
+  /// for reporting and diagnostic guidance.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class LiftMeasurementConfig : pb::IMessage<LiftMeasurementConfig>

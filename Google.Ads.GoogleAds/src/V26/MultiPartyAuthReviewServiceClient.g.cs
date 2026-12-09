@@ -306,8 +306,8 @@ namespace Google.Ads.GoogleAds.V26.Services
         /// Required. The ID of the customer.
         /// </param>
         /// <param name="operations">
-        /// Required. The operations to perform. Currently only one operation is
-        /// supported.
+        /// Required. The operations to perform. There is a limit of 100 operations per
+        /// request.
         /// </param>
         /// <param name="callSettings">If not null, applies overrides to this RPC call.</param>
         /// <returns>The RPC response.</returns>
@@ -342,8 +342,8 @@ namespace Google.Ads.GoogleAds.V26.Services
         /// Required. The ID of the customer.
         /// </param>
         /// <param name="operations">
-        /// Required. The operations to perform. Currently only one operation is
-        /// supported.
+        /// Required. The operations to perform. There is a limit of 100 operations per
+        /// request.
         /// </param>
         /// <param name="callSettings">If not null, applies overrides to this RPC call.</param>
         /// <returns>A Task containing the RPC response.</returns>
@@ -378,8 +378,8 @@ namespace Google.Ads.GoogleAds.V26.Services
         /// Required. The ID of the customer.
         /// </param>
         /// <param name="operations">
-        /// Required. The operations to perform. Currently only one operation is
-        /// supported.
+        /// Required. The operations to perform. There is a limit of 100 operations per
+        /// request.
         /// </param>
         /// <param name="cancellationToken">A <see cref="st::CancellationToken"/> to use for this RPC.</param>
         /// <returns>A Task containing the RPC response.</returns>

@@ -59,6 +59,16 @@ namespace Google.Ads.GoogleAds.V26.Resources {
   #region Messages
   /// <summary>
   /// A brand lift measurement by age range.
+  ///
+  /// Note: Queries against this resource return an empty stream (`results: []`)
+  /// if the customer account is not allowlisted for Lift measurement, if query
+  /// WHERE date filters fall outside the flight boundaries defined in
+  /// `lift_measurement_flight`, if the study has not reached the 24-48 hour
+  /// minimum reporting delay, or if this specific slice has not accumulated
+  /// sufficient survey responses to satisfy statistical reportability and privacy
+  /// thresholds. See
+  /// https://developers.google.com/google-ads/api/docs/experiments/lift-reporting
+  /// for reporting and diagnostic guidance.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class LiftMeasurementAgeRange : pb::IMessage<LiftMeasurementAgeRange>
