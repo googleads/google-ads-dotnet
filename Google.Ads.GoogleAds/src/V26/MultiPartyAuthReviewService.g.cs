@@ -153,8 +153,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
         = pb::FieldCodec.ForMessage(18, global::Google.Ads.GoogleAds.V26.Services.ResolveMultiPartyAuthReviewOperation.Parser);
     private readonly pbc::RepeatedField<global::Google.Ads.GoogleAds.V26.Services.ResolveMultiPartyAuthReviewOperation> operations_ = new pbc::RepeatedField<global::Google.Ads.GoogleAds.V26.Services.ResolveMultiPartyAuthReviewOperation>();
     /// <summary>
-    /// Required. The operations to perform. Currently only one operation is
-    /// supported.
+    /// Required. The operations to perform. There is a limit of 100 operations per
+    /// request.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

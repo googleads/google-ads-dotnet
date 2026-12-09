@@ -46,7 +46,7 @@ namespace Google.Ads.GoogleAds.V26.Common {
   #region Messages
   /// <summary>
   /// A mapping that can be used by custom parameter tags in a
-  /// `tracking_url_template`, `final_urls`, or `mobile_final_urls`.
+  /// `tracking_url_template`, `final_urls`, or `final_mobile_urls`.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class CustomParameter : pb::IMessage<CustomParameter>

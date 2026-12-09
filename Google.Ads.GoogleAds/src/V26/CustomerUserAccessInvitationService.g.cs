@@ -904,7 +904,9 @@ namespace Google.Ads.GoogleAds.V26.Services {
     public const int ResourceNameFieldNumber = 1;
     private string resourceName_ = "";
     /// <summary>
-    /// Returned for successful operations.
+    /// Returned for successful operations that do not require multi-party
+    /// authorization. Not populated when a multi-party authorization review is
+    /// required.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -920,7 +922,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     private string multiPartyAuthReview_ = "";
     /// <summary>
     /// The resource name of the multi-party authorization review associated with
-    /// this mutate.
+    /// this mutate. Populated only when the operation requires multi-party
+    /// authorization.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

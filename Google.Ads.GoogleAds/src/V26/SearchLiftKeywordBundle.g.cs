@@ -66,6 +66,12 @@ namespace Google.Ads.GoogleAds.V26.Resources {
   #region Messages
   /// <summary>
   /// A search lift keyword bundle.
+  ///
+  /// Note: Queries against this resource return an empty stream (`results: []`)
+  /// if the customer account is not allowlisted for Lift measurement or has no
+  /// Search Lift keyword bundles configured. See
+  /// https://developers.google.com/google-ads/api/docs/experiments/lift-reporting
+  /// for reporting and diagnostic guidance.
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class SearchLiftKeywordBundle : pb::IMessage<SearchLiftKeywordBundle>

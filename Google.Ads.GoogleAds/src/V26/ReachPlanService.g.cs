@@ -946,7 +946,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     public const int PlannableProductCodeFieldNumber = 2;
     private string plannableProductCode_ = "";
     /// <summary>
-    /// The code associated with the plannable product (for example: DEMAND_GEN).
+    /// The code associated with the plannable product (for example:
+    /// DEMAND_GEN_MAX_CONVERSIONS).
     /// To list all plannable product codes, use
     /// [ReachPlanService.ListPlannableProducts][google.ads.googleads.v26.services.ReachPlanService.ListPlannableProducts].
     /// </summary>
@@ -5896,7 +5897,7 @@ namespace Google.Ads.GoogleAds.V26.Services {
     /// provided.
     ///
     /// The effective frequency value provided here will also be used as the
-    /// minimum effective frequency for the reported reach metrics.
+    /// minimum effective frequency for the reported reach metrics in Forecast.
     ///
     /// This field cannot be combined with the min_effective_frequency field.
     /// </summary>
@@ -6481,8 +6482,9 @@ namespace Google.Ads.GoogleAds.V26.Services {
     private int effectiveFrequencyBreakdownLimit_;
     /// <summary>
     /// The highest effective frequency value to include in
-    /// Forecast.effective_frequency_breakdowns.
-    /// This field supports frequencies 1-10, inclusive.
+    /// Forecast.effective_frequency_breakdowns. This field supports frequencies
+    /// 1-10, inclusive, and is also used as the minimum effective frequency for
+    /// the reported reach metrics in Forecast.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -7642,7 +7644,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     private string plannableProductCode_;
     /// <summary>
     /// Required. Selected product for planning.
-    /// The code associated with the ad product (for example: Trueview, Bumper).
+    /// The code associated with the ad product (for example:
+    /// VIDEO_REACH_CAMPAIGN, VIDEO_VIEW_CAMPAIGN).
     /// To list the available plannable product codes use
     /// [ReachPlanService.ListPlannableProducts][google.ads.googleads.v26.services.ReachPlanService.ListPlannableProducts].
     /// </summary>
@@ -7708,8 +7711,9 @@ namespace Google.Ads.GoogleAds.V26.Services {
     /// Conversion rate as a decimal between 0 and 1, exclusive.
     /// For example: if 2% of ad interactions are expected to lead to conversions,
     /// conversion_rate should be 0.02.
-    /// This field is required for DEMAND_GEN plannable products. It is not
-    /// supported for other plannable products.
+    /// This field is required for the DEMAND_GEN_MAX_CONVERSIONS plannable
+    /// product and optional for the DEMAND_GEN_MAX_CLICKS plannable product. It
+    /// is not supported for other plannable products.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -8964,8 +8968,14 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long onTargetCoviewReach_;
     /// <summary>
-    /// Number of unique people reached that exactly matches the Targeting
-    /// including co-viewers.
+    /// Number of unique people reached at least
+    /// GenerateReachForecastRequest.min_effective_frequency or
+    /// GenerateReachForecastRequest.effective_frequency_limit times that exactly
+    /// matches the Targeting including co-viewers.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// on_target_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -8995,8 +9005,15 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long totalCoviewReach_;
     /// <summary>
-    /// Number of unique people reached including co-viewers. This includes
-    /// people that may fall outside the specified Targeting.
+    /// Number of unique people reached at least
+    /// GenerateReachForecastRequest.min_effective_frequency or
+    /// GenerateReachForecastRequest.effective_frequency_limit times including
+    /// co-viewers. This includes people that may fall outside the specified
+    /// Targeting.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// total_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -9090,7 +9107,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     private double conversions_;
     /// <summary>
     /// The number of conversions.
-    /// This metric is only available for DEMAND_GEN plannable products.
+    /// This metric is only available for DEMAND_GEN_MAX_CONVERSIONS, or for
+    /// DEMAND_GEN_MAX_CLICKS when PlannedProduct.conversion_rate is set.
     ///
     /// See https://support.google.com/google-ads/answer/2375431 for
     /// more information on conversions.
@@ -9969,7 +9987,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     public const int OnTargetReachFieldNumber = 1;
     private long onTargetReach_;
     /// <summary>
-    /// Number of unique people reached that exactly matches the Targeting.
+    /// Number of unique people reached at least once that exactly matches the
+    /// Targeting.
     ///
     /// Note that a minimum number of unique people must be reached in order for
     /// data to be reported. If the minimum number is not met, the on_target_reach
@@ -9988,8 +10007,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     public const int TotalReachFieldNumber = 2;
     private long totalReach_;
     /// <summary>
-    /// Number of unique people reached. This includes people that may fall
-    /// outside the specified Targeting.
+    /// Number of unique people reached at least once. This includes people that
+    /// may fall outside the specified Targeting.
     ///
     /// Note that a minimum number of unique people must be reached in order for
     /// data to be reported. If the minimum number is not met, the total_reach
@@ -10075,8 +10094,12 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long onTargetCoviewReach_;
     /// <summary>
-    /// Number of unique people reached that exactly matches the Targeting
-    /// including co-viewers.
+    /// Number of unique people reached at least once that exactly matches the
+    /// Targeting including co-viewers.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// on_target_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10106,8 +10129,12 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long totalCoviewReach_;
     /// <summary>
-    /// Number of unique people reached including co-viewers. This includes
-    /// people that may fall outside the specified Targeting.
+    /// Number of unique people reached at least once including co-viewers. This
+    /// includes people that may fall outside the specified Targeting.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// total_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10236,7 +10263,8 @@ namespace Google.Ads.GoogleAds.V26.Services {
     private double conversions_;
     /// <summary>
     /// The number of conversions.
-    /// This metric is only available for DEMAND_GEN plannable products.
+    /// This metric is only available for DEMAND_GEN_MAX_CONVERSIONS, or for
+    /// DEMAND_GEN_MAX_CLICKS when PlannedProduct.conversion_rate is set.
     ///
     /// See https://support.google.com/google-ads/answer/2375431 for
     /// more information on conversions.
@@ -11159,8 +11187,13 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long effectiveCoviewReach_;
     /// <summary>
-    /// The number of users (including co-viewing users) reached for the associated
-    /// effective_frequency value.
+    /// Total number of unique people reached at least effective_frequency times
+    /// including co-viewers. This includes people that may fall outside the
+    /// specified Targeting.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// effective_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -11190,8 +11223,12 @@ namespace Google.Ads.GoogleAds.V26.Services {
 
     private long onTargetEffectiveCoviewReach_;
     /// <summary>
-    /// The number of users (including co-viewing users) reached for the associated
-    /// effective_frequency value within the specified plan demographic.
+    /// The number of unique people reached at least effective_frequency times that
+    /// exactly matches the Targeting including co-viewers.
+    ///
+    /// Note that a minimum number of unique people must be reached in order for
+    /// data to be reported. If the minimum number is not met, the
+    /// on_target_effective_coview_reach value will be rounded to 0.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

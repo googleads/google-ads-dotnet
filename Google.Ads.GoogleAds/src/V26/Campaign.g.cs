@@ -898,7 +898,7 @@ namespace Google.Ads.GoogleAds.V26.Resources {
     private readonly pbc::RepeatedField<global::Google.Ads.GoogleAds.V26.Common.CustomParameter> urlCustomParameters_ = new pbc::RepeatedField<global::Google.Ads.GoogleAds.V26.Common.CustomParameter>();
     /// <summary>
     /// The list of mappings used to substitute custom parameter tags in a
-    /// `tracking_url_template`, `final_urls`, or `mobile_final_urls`.
+    /// `tracking_url_template`, `final_urls`, or `final_mobile_urls`.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -12464,8 +12464,7 @@ namespace Google.Ads.GoogleAds.V26.Resources {
         public const int LocalServicesPmaxCampaignSettingsFieldNumber = 2;
         private global::Google.Ads.GoogleAds.V26.Resources.Campaign.Types.LocalServicesPmaxCampaignSettings localServicesPmaxCampaignSettings_;
         /// <summary>
-        /// The Local Services Campaign related settings. Only updates are available
-        /// for existing Local Services Pmax campaigns.
+        /// The Local Services Campaign related settings.
         /// </summary>
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
         [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

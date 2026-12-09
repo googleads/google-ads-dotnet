@@ -1,3 +1,8 @@
+27.8.0
+======
+- Added support for version 26.3 of the Google Ads API.
+- Fixed `AddAppCampaign` and `UploadImageAsset` examples, NuGet release notes URLs, and sample configuration docs.
+
 27.7.0
 ======
 - Added support for version 26.2 of the Google Ads API.

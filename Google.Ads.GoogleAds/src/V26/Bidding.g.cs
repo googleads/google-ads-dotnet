@@ -1281,9 +1281,9 @@ namespace Google.Ads.GoogleAds.V26.Common {
     /// <summary>
     /// Maximum bid limit that can be set by the bid strategy.
     /// The limit applies to all keywords managed by the strategy.
-    /// Mutable for portfolio bidding strategies only. Note that for Google Ads
-    /// Search campaigns, bid limits are not supported and are disregarded by the
-    /// bidding system.
+    /// Mutable for portfolio bidding strategies only.
+    /// For Google Ads Search campaigns, the bidding system ignores this field
+    /// unless `target_cpa_micros` is set.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1300,9 +1300,9 @@ namespace Google.Ads.GoogleAds.V26.Common {
     /// <summary>
     /// Minimum bid limit that can be set by the bid strategy.
     /// The limit applies to all keywords managed by the strategy.
-    /// Mutable for portfolio bidding strategies only. Note that for Google Ads
-    /// Search campaigns, bid limits are not supported and are disregarded by the
-    /// bidding system.
+    /// Mutable for portfolio bidding strategies only.
+    /// For Google Ads Search campaigns, the bidding system ignores this field
+    /// unless `target_cpa_micros` is set.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1601,9 +1601,9 @@ namespace Google.Ads.GoogleAds.V26.Common {
     /// <summary>
     /// Maximum bid limit that can be set by the bid strategy.
     /// The limit applies to all keywords managed by the strategy.
-    /// Mutable for portfolio bidding strategies only. Note that for Google Ads
-    /// Search campaigns, bid limits are not supported and are disregarded by the
-    /// bidding system.
+    /// Mutable for portfolio bidding strategies only.
+    /// For Google Ads Search campaigns, the bidding system ignores this field
+    /// unless `target_roas` is set.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1620,9 +1620,9 @@ namespace Google.Ads.GoogleAds.V26.Common {
     /// <summary>
     /// Minimum bid limit that can be set by the bid strategy.
     /// The limit applies to all keywords managed by the strategy.
-    /// Mutable for portfolio bidding strategies only. Note that for Google Ads
-    /// Search campaigns, bid limits are not supported and are disregarded by the
-    /// bidding system.
+    /// Mutable for portfolio bidding strategies only.
+    /// For Google Ads Search campaigns, the bidding system ignores this field
+    /// unless `target_roas` is set.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

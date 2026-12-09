@@ -254,7 +254,8 @@ namespace Google.Ads.GoogleAds.V26.Enums {
         /// This network is used for Google Owned channels such as
         /// Discover feed, Gmail, YouTube. Starting with V20, Demand Gen Stats will
         /// be attributed to more granular network types such as GMAIL, DISCOVER,
-        /// MAPS, YOUTUBE; this value will only be used for historical data.
+        /// MAPS, YOUTUBE; this value will only be used for historical
+        /// data.
         /// </summary>
         [pbr::OriginalName("GOOGLE_OWNED_CHANNELS")] GoogleOwnedChannels = 10,
         /// <summary>
