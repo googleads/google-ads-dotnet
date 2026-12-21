@@ -27,7 +27,6 @@ using System.Collections.Generic;
 using static Google.Ads.GoogleAds.V26.Enums.AdvertisingChannelTypeEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.AssetFieldTypeEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.AssetGroupStatusEnum.Types;
-using static Google.Ads.GoogleAds.V26.Enums.AssetSetTypeEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.BudgetDeliveryMethodEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.CampaignStatusEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.EuPoliticalAdvertisingStatusEnum.Types;
@@ -49,6 +48,9 @@ namespace Google.Ads.GoogleAds.Examples.V26
     ///   <li>You must have at least one conversion action in the account. For more about conversion
     ///       actions, see
     ///       https://developers.google.com/google-ads/api/docs/conversions/overview#conversion_actions.
+    ///   </li>
+    ///   <li>You must have a Hotel Center account linked to your Google Ads account so an enabled
+    ///       HOTEL_PROPERTY asset set is provisioned automatically.
     ///   </li>
     /// </ul>
     ///
@@ -221,16 +223,16 @@ namespace Google.Ads.GoogleAds.Examples.V26
             List<string> descriptionAssetResourceNames = CreateMultipleTextAssets(
                 client, customerId, AssetFieldType.Description, hotelAssetSuggestion);
 
-            // Creates a hotel property asset set, which will be used later to link with a newly
-            // created campaign.
-            string hotelPropertyAssetSetResourceName = CreateHotelAssetSet(client, customerId);
+            // Retrieves an existing Hotel Center-linked hotel property asset set, which will be
+            // used later to link with a newly created campaign.
+            string hotelPropertyAssetSetResourceName = GetHotelAssetSet(client, customerId);
 
-            // Creates a hotel property asset and link it with the previously created hotel property
+            // Creates a hotel property asset and links it with the retrieved hotel property
             // asset set. This asset will also be linked to an asset group in the later steps.
             // In the real-world scenario, you'd need to create many assets for all your hotel
             // properties. We use one hotel property here for simplicity.
-            // Both asset and asset set need to be created before creating a campaign, so we cannot
-            // bundle them with other mutate operations below.
+            // The hotel asset must be created before creating a campaign, so we cannot bundle it
+            // with other mutate operations below.
             string hotelPropertyAssetResourceName = CreateHotelAsset(
                 client, customerId, placeId, hotelPropertyAssetSetResourceName);
 
@@ -387,34 +389,64 @@ namespace Google.Ads.GoogleAds.Examples.V26
         }
 
         /// <summary>
-        /// Creates a hotel property asset set.
+        /// Retrieves a Hotel Center-linked hotel property asset set. HOTEL_PROPERTY asset sets are
+        /// automatically provisioned when you link a Hotel Center account to Google Ads; external
+        /// callers cannot create them via AssetSetService.MutateAssetSets.
+        /// </summary>
         /// <param name="client">The Google Ads client.</param>
         /// <param name="customerId">The Google Ads customer ID.</param>
-        /// <returns> The created hotel property asset set resource name.</returns>
-        /// </summary>
-        // [START create_hotel_asset_set]
-        private string CreateHotelAssetSet(GoogleAdsClient client, long customerId)
+        /// <returns>The resource name of an enabled, Hotel Center-linked HOTEL_PROPERTY asset
+        /// set.</returns>
+        // [START get_hotel_asset_set]
+        private string GetHotelAssetSet(GoogleAdsClient client, long customerId)
         {
-            AssetSetOperation operation = new AssetSetOperation()
-            {
-                Create = new AssetSet {
-                    Name = "My Hotel property asset set #" + ExampleUtilities.GetRandomString(),
-                    Type = AssetSetType.HotelProperty
+            GoogleAdsServiceClient googleAdsService =
+                client.GetService(Services.V26.GoogleAdsService);
+
+            string query =
+                @"SELECT
+                    asset_set.resource_name,
+                    asset_set.hotel_property_data.hotel_center_id
+                FROM asset_set
+                WHERE
+                    asset_set.type = 'HOTEL_PROPERTY'
+                    AND asset_set.status = 'ENABLED'";
+
+            string assetSetResourceName = null;
+            googleAdsService.SearchStream(customerId.ToString(), query,
+                delegate (SearchGoogleAdsStreamResponse resp)
+                {
+                    if (!string.IsNullOrEmpty(assetSetResourceName))
+                    {
+                        return;
+                    }
+                    foreach (GoogleAdsRow googleAdsRow in resp.Results)
+                    {
+                        if (googleAdsRow.AssetSet.HotelPropertyData != null &&
+                            googleAdsRow.AssetSet.HotelPropertyData.HasHotelCenterId &&
+                            googleAdsRow.AssetSet.HotelPropertyData.HotelCenterId > 0)
+                        {
+                            assetSetResourceName = googleAdsRow.AssetSet.ResourceName;
+                            break;
+                        }
+                    }
                 }
-            };
-
-            AssetSetServiceClient assetSetService = client.GetService(Services.V26.AssetSetService);
-
-            MutateAssetSetsResponse response = assetSetService.MutateAssetSets(
-                customerId.ToString(),
-                new List<AssetSetOperation> { operation }
             );
 
-            string assetResourceName = response.Results[0].ResourceName;
-            Console.WriteLine($"Created an asset set with resource name: {assetResourceName}");
-            return assetResourceName;
+            if (string.IsNullOrEmpty(assetSetResourceName))
+            {
+                throw new InvalidOperationException(
+                    $"No enabled HOTEL_PROPERTY asset set linked to a Hotel Center account was " +
+                    $"found for customer ID {customerId}. Link a Hotel Center account to Google " +
+                    "Ads before creating a Performance Max for travel goals campaign.");
+            }
+
+            Console.WriteLine(
+                "Found a Hotel Center-linked hotel property asset set with resource name: " +
+                $"{assetSetResourceName}");
+            return assetSetResourceName;
         }
-        // [END create_hotel_asset_set]
+        // [END get_hotel_asset_set]
 
         /// <summary>
         /// Creates a hotel property asset using the specified place ID. The place ID must belong
