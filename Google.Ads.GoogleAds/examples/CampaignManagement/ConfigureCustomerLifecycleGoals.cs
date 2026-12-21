@@ -4,7 +4,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//     http://www.apache.org/licenses/LICENSE-2.0
+//     https://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -32,9 +32,18 @@ namespace Google.Ads.GoogleAds.Examples.V26
     /// Customer Retention, and Loyalty Retention) using GoalService and attaches campaign-level
     /// configurations using CampaignGoalConfigService.
     ///
-    /// <p>Note: If your account uses cross-account conversion tracking, configure account-level
+    /// <para>Prerequisites: An account can have at most one Goal per lifecycle goal type, and
+    /// GoalService does not support removing goals. Re-running creation on an account that already
+    /// has a goal of that type fails with GoalError.*_GOAL_ALREADY_EXISTS; query existing goals
+    /// with GoogleAdsService and update them instead. Pass a Performance Max or Shopping campaign
+    /// ID when enabling --configureRetentionGoal or --configureLoyaltyGoal (loyalty member
+    /// benefits in PLAs are not supported on Search campaigns, and Customer Retention requires
+    /// Customer Match user list eligibility).</para>
+    ///
+    /// <para>Note: If your account uses cross-account conversion tracking, configure account-level
     /// Goal resources in the conversion manager account while keeping CampaignGoalConfig resources
-    /// in the client advertising account.</p>
+    /// in the client advertising account. This example uses a single --customerId for both
+    /// services.</para>
     /// </summary>
     public class ConfigureCustomerLifecycleGoals : ExampleBase
     {
@@ -51,25 +60,29 @@ namespace Google.Ads.GoogleAds.Examples.V26
             public long CustomerId { get; set; }
 
             /// <summary>
-            /// The campaign ID to attach the lifecycle goal configuration to.
+            /// The ID of a supported campaign to attach the lifecycle goal configuration to.
             /// </summary>
             [Option("campaignId", Required = true, HelpText =
-                "The campaign ID to attach the lifecycle goal configuration to.")]
+                "The ID of a supported campaign (for example, Performance Max or Shopping) to " +
+                "attach the lifecycle goal configuration to.")]
             public long CampaignId { get; set; }
 
             /// <summary>
             /// Whether to also configure a Customer Retention goal and campaign config.
             /// </summary>
-            [Option("configureRetentionGoal", Required = false, Default = false, HelpText =
-                "Also configure a Customer Retention goal and campaign config.")]
-            public bool ConfigureRetentionGoal { get; set; }
+            [Option("configureRetentionGoal", Required = false, HelpText =
+                "Switch flag (pass without a value) to also configure a Customer Retention goal " +
+                "and campaign config.")]
+            public bool ConfigureRetentionGoal { get; set; } = false;
 
             /// <summary>
             /// Whether to also configure a Loyalty Retention goal and campaign config.
             /// </summary>
-            [Option("configureLoyaltyGoal", Required = false, Default = false, HelpText =
-                "Also configure a Loyalty Retention goal and campaign config.")]
-            public bool ConfigureLoyaltyGoal { get; set; }
+            [Option("configureLoyaltyGoal", Required = false, HelpText =
+                "Switch flag (pass without a value) to also configure a Loyalty Retention goal " +
+                "and campaign config (requires a Performance Max or Shopping campaign for PLA " +
+                "benefits).")]
+            public bool ConfigureLoyaltyGoal { get; set; } = false;
         }
 
         /// <summary>
@@ -96,14 +109,19 @@ namespace Google.Ads.GoogleAds.Examples.V26
         public override string Description =>
             "This example configures account-level customer lifecycle goals (New Customer " +
             "Acquisition, Customer Retention, and Loyalty Retention) using GoalService and " +
-            "attaches campaign-level configurations using CampaignGoalConfigService.";
+            "attaches campaign-level configurations using CampaignGoalConfigService. Note: Each " +
+            "account allows at most one Goal per lifecycle type (re-running creation fails with " +
+            "*_GOAL_ALREADY_EXISTS). Use a Performance Max or Shopping campaign when enabling " +
+            "retention or loyalty configs, and configure account-level Goal resources in the " +
+            "conversion manager account if using cross-account conversion tracking.";
 
         /// <summary>
         /// Runs the code example.
         /// </summary>
         /// <param name="client">The Google Ads client.</param>
         /// <param name="customerId">The Google Ads customer ID.</param>
-        /// <param name="campaignId">The campaign ID to attach the lifecycle goal config to.</param>
+        /// <param name="campaignId">The campaign ID to attach the lifecycle goal configuration
+        /// to.</param>
         /// <param name="configureRetentionGoal">Whether to also configure a Customer Retention
         /// goal and campaign config.</param>
         /// <param name="configureLoyaltyGoal">Whether to also configure a Loyalty Retention
@@ -112,13 +130,17 @@ namespace Google.Ads.GoogleAds.Examples.V26
             GoogleAdsClient client,
             long customerId,
             long campaignId,
-            bool configureRetentionGoal,
-            bool configureLoyaltyGoal)
+            bool configureRetentionGoal = false,
+            bool configureLoyaltyGoal = false)
         {
             string campaignResourceName = ResourceNames.Campaign(customerId, campaignId);
 
             try
             {
+                // Note: Each helper below retrieves its service client and sends a single
+                // operation so the [START]/[END] snippets remain self-contained. In production
+                // code, reuse GoalServiceClient and CampaignGoalConfigServiceClient instances
+                // across calls and batch independent operations into a single mutate request.
                 string ncaGoalResourceName = CreateNcaGoal(client, customerId);
                 UpdateNcaGoal(client, customerId, ncaGoalResourceName);
                 CreateCampaignNcaConfig(
@@ -156,7 +178,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="customerId">The Google Ads customer ID.</param>
         /// <returns>The resource name of the created Goal.</returns>
         // [START create_nca_goal]
-        private string CreateNcaGoal(GoogleAdsClient client, long customerId)
+        private static string CreateNcaGoal(GoogleAdsClient client, long customerId)
         {
             GoalServiceClient goalService = client.GetService(Services.V26.GoalService);
 
@@ -177,7 +199,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             GoalOperation operation = new GoalOperation { Create = goal };
             MutateGoalsResponse response = goalService.MutateGoals(
-                customerId.ToString(), new GoalOperation[] { operation });
+                customerId.ToString(), new[] { operation });
 
             string resourceName = response.Results[0].ResourceName;
             Console.WriteLine($"Created New Customer Acquisition goal: '{resourceName}'.");
@@ -192,7 +214,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="customerId">The Google Ads customer ID.</param>
         /// <param name="goalResourceName">The resource name of the existing NCA Goal.</param>
         // [START update_nca_goal]
-        private void UpdateNcaGoal(
+        private static void UpdateNcaGoal(
             GoogleAdsClient client, long customerId, string goalResourceName)
         {
             GoalServiceClient goalService = client.GetService(Services.V26.GoalService);
@@ -217,7 +239,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
             };
 
             MutateGoalsResponse response = goalService.MutateGoals(
-                customerId.ToString(), new GoalOperation[] { operation });
+                customerId.ToString(), new[] { operation });
             Console.WriteLine(
                 $"Updated New Customer Acquisition goal: '{response.Results[0].ResourceName}'.");
         }
@@ -230,7 +252,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="customerId">The Google Ads customer ID.</param>
         /// <returns>The resource name of the created Goal.</returns>
         // [START create_retention_goal]
-        private string CreateRetentionGoal(GoogleAdsClient client, long customerId)
+        private static string CreateRetentionGoal(GoogleAdsClient client, long customerId)
         {
             GoalServiceClient goalService = client.GetService(Services.V26.GoalService);
 
@@ -242,6 +264,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
                     ValueSettings = new CustomerLifecycleOptimizationValueSettings
                     {
                         AdditionalValue = 50.0,
+                        // High lifetime value must be greater than AdditionalValue.
                         AdditionalHighLifetimeValue = 100.0
                     }
                 }
@@ -249,7 +272,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             GoalOperation operation = new GoalOperation { Create = goal };
             MutateGoalsResponse response = goalService.MutateGoals(
-                customerId.ToString(), new GoalOperation[] { operation });
+                customerId.ToString(), new[] { operation });
 
             string resourceName = response.Results[0].ResourceName;
             Console.WriteLine($"Created Customer Retention goal: '{resourceName}'.");
@@ -264,7 +287,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="customerId">The Google Ads customer ID.</param>
         /// <returns>The resource name of the created Goal.</returns>
         // [START create_loyalty_retention_goal]
-        private string CreateLoyaltyRetentionGoal(GoogleAdsClient client, long customerId)
+        private static string CreateLoyaltyRetentionGoal(GoogleAdsClient client, long customerId)
         {
             GoalServiceClient goalService = client.GetService(Services.V26.GoalService);
 
@@ -283,7 +306,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             GoalOperation operation = new GoalOperation { Create = goal };
             MutateGoalsResponse response = goalService.MutateGoals(
-                customerId.ToString(), new GoalOperation[] { operation });
+                customerId.ToString(), new[] { operation });
 
             string resourceName = response.Results[0].ResourceName;
             Console.WriteLine($"Created Loyalty Retention goal: '{resourceName}'.");
@@ -299,7 +322,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="goalResourceName">The resource name of an existing NCA Goal.</param>
         /// <param name="campaignResourceName">The resource name of an existing Campaign.</param>
         // [START create_campaign_nca_config]
-        private void CreateCampaignNcaConfig(
+        private static void CreateCampaignNcaConfig(
             GoogleAdsClient client,
             long customerId,
             string goalResourceName,
@@ -317,7 +340,8 @@ namespace Google.Ads.GoogleAds.Examples.V26
                     {
                         // Set the target option to target both new and existing customers.
                         TargetOption = CustomerLifecycleOptimizationMode.TargetAll,
-                        // Optionally override value settings.
+                        // Optionally override value settings. Set only AdditionalValue so this
+                        // configuration works across all eligible campaign types.
                         ValueSettingsOverride = new CustomerLifecycleOptimizationValueSettings
                         {
                             AdditionalValue = 60.0
@@ -332,7 +356,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             MutateCampaignGoalConfigsResponse response =
                 campaignGoalConfigService.MutateCampaignGoalConfigs(
-                    customerId.ToString(), new CampaignGoalConfigOperation[] { operation });
+                    customerId.ToString(), new[] { operation });
             Console.WriteLine(
                 $"Created campaign NCA goal config: '{response.Results[0].ResourceName}'.");
         }
@@ -346,7 +370,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="goalResourceName">The resource name of an existing Retention Goal.</param>
         /// <param name="campaignResourceName">The resource name of an existing Campaign.</param>
         // [START create_campaign_retention_config]
-        private void CreateCampaignRetentionConfig(
+        private static void CreateCampaignRetentionConfig(
             GoogleAdsClient client,
             long customerId,
             string goalResourceName,
@@ -361,7 +385,9 @@ namespace Google.Ads.GoogleAds.Examples.V26
                 Goal = goalResourceName,
                 CampaignRetentionSettings = new CampaignRetentionGoalSettings
                 {
-                    // To bid only for existing or lapsed customers, set TargetSpecific instead.
+                    // Defaults to TargetAll. Setting TargetSpecific (retention-only mode)
+                    // requires allowlist access, disallows value overrides, and cannot be
+                    // combined with NCA or Loyalty Retention value configs on the same campaign.
                     TargetOption = CustomerLifecycleOptimizationMode.TargetAll
                 }
             };
@@ -373,7 +399,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             MutateCampaignGoalConfigsResponse response =
                 campaignGoalConfigService.MutateCampaignGoalConfigs(
-                    customerId.ToString(), new CampaignGoalConfigOperation[] { operation });
+                    customerId.ToString(), new[] { operation });
             Console.WriteLine(
                 "Created campaign retention goal config: " +
                 $"'{response.Results[0].ResourceName}'.");
@@ -388,7 +414,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="goalResourceName">The resource name of an existing Loyalty Goal.</param>
         /// <param name="campaignResourceName">The resource name of an existing Campaign.</param>
         // [START create_campaign_loyalty_retention_config]
-        private void CreateCampaignLoyaltyRetentionConfig(
+        private static void CreateCampaignLoyaltyRetentionConfig(
             GoogleAdsClient client,
             long customerId,
             string goalResourceName,
@@ -404,6 +430,8 @@ namespace Google.Ads.GoogleAds.Examples.V26
                 CampaignLoyaltyRetentionSettings = new CampaignLoyaltyRetentionGoalSettings
                 {
                     // Enable bid adjustments and targeted loyalty benefits in PLAs.
+                    // Note: ShowTargetedLoyaltyMemberBenefitsInPla is supported for Performance
+                    // Max and Shopping campaigns, not Search campaigns.
                     EnableBidAdjustmentsForLoyaltyMembers = true,
                     ShowTargetedLoyaltyMemberBenefitsInPla = true
                 }
@@ -416,7 +444,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
 
             MutateCampaignGoalConfigsResponse response =
                 campaignGoalConfigService.MutateCampaignGoalConfigs(
-                    customerId.ToString(), new CampaignGoalConfigOperation[] { operation });
+                    customerId.ToString(), new[] { operation });
             Console.WriteLine(
                 "Created campaign loyalty retention goal config: " +
                 $"'{response.Results[0].ResourceName}'.");
