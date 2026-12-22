@@ -18,6 +18,7 @@ using Google.Ads.Gax.Util;
 using Google.Ads.GoogleAds.Config;
 using Google.Ads.GoogleAds.Lib;
 using Google.Ads.GoogleAds.V26.Common;
+using Google.Ads.GoogleAds.V26.Errors;
 using Google.Ads.GoogleAds.V26.Resources;
 using Google.Ads.GoogleAds.V26.Services;
 using Google.Api.Gax;
