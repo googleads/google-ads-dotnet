@@ -90,6 +90,15 @@ namespace Google.Ads.GoogleAds.Examples.V26
                 "Google Places database. See " +
                 "https://developers.google.com/places/web-service-place-id to learn more.")]
             public string PlaceId { get; set; }
+
+            /// <summary>
+            /// The Hotel Center account ID. You can see how to find the account ID in the Hotel
+            /// Center at: https://support.google.com/hotelprices/answer/6399770.
+            /// </summary>
+            [Option("hotelCenterAccountId", Required = true, HelpText =
+                "The Hotel Center account ID. You can see how to find the account ID in the " +
+                "Hotel Center at: https://support.google.com/hotelprices/answer/6399770.")]
+            public long HotelCenterAccountId { get; set; }
         }
 
         /// <summary>
@@ -103,7 +112,8 @@ namespace Google.Ads.GoogleAds.Examples.V26
             AddPerformanceMaxForTravelGoalsCampaign codeExample =
                 new AddPerformanceMaxForTravelGoalsCampaign();
             Console.WriteLine(codeExample.Description);
-            codeExample.Run(new GoogleAdsClient(), options.CustomerId, options.PlaceId);
+            codeExample.Run(new GoogleAdsClient(), options.CustomerId, options.PlaceId,
+                options.HotelCenterAccountId);
         }
 
         // Minimum requirements of assets required in a Performance Max asset group.
@@ -210,12 +220,16 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="client">The Google Ads client.</param>
         /// <param name="customerId">The Google Ads customer ID.</param>
         /// <param name="placeId">The place ID of a hotel property.</param>
-        public void Run(GoogleAdsClient client, long customerId, string placeId)
+        /// <param name="hotelCenterAccountId">The Hotel Center account ID linked to the Google
+        /// Ads account.</param>
+        public void Run(GoogleAdsClient client, long customerId, string placeId,
+            long hotelCenterAccountId)
         {
             // Retrieves an existing Hotel Center-linked hotel property asset set first so missing
             // prerequisites fail before creating any assets. This asset set will be used later to
             // link with the newly created campaign.
-            string hotelPropertyAssetSetResourceName = GetHotelAssetSet(client, customerId);
+            string hotelPropertyAssetSetResourceName =
+                GetHotelAssetSet(client, customerId, hotelCenterAccountId);
 
             HotelAssetSuggestion hotelAssetSuggestion =
                 GetHotelAssetSuggestion(client, customerId, placeId);
@@ -398,32 +412,33 @@ namespace Google.Ads.GoogleAds.Examples.V26
         }
 
         /// <summary>
-        /// Retrieves a Hotel Center-linked hotel property asset set. HOTEL_PROPERTY asset sets are
-        /// automatically provisioned when you link a Hotel Center account to Google Ads; external
-        /// callers cannot create them via AssetSetService.MutateAssetSets.
+        /// Retrieves the Hotel Center-linked hotel property asset set. HOTEL_PROPERTY asset sets
+        /// are automatically provisioned when you link a Hotel Center account to Google Ads;
+        /// external callers cannot create them via AssetSetService.MutateAssetSets.
         /// </summary>
         /// <param name="client">The Google Ads client.</param>
         /// <param name="customerId">The Google Ads customer ID.</param>
-        /// <returns>The resource name of an enabled, Hotel Center-linked HOTEL_PROPERTY asset
-        /// set.</returns>
-        /// <exception cref="InvalidOperationException">Thrown if no enabled, Hotel Center-linked
-        /// HOTEL_PROPERTY asset set is found for the customer.</exception>
+        /// <param name="hotelCenterAccountId">The Hotel Center account ID linked to the Google
+        /// Ads account.</param>
+        /// <returns>The resource name of the enabled HOTEL_PROPERTY asset set linked to the
+        /// specified Hotel Center account.</returns>
+        /// <exception cref="InvalidOperationException">Thrown if no enabled HOTEL_PROPERTY asset
+        /// set linked to the specified Hotel Center account is found for the customer.</exception>
         // [START get_hotel_asset_set]
-        private static string GetHotelAssetSet(GoogleAdsClient client, long customerId)
+        private static string GetHotelAssetSet(
+            GoogleAdsClient client, long customerId, long hotelCenterAccountId)
         {
             GoogleAdsServiceClient googleAdsService =
                 client.GetService(Services.V26.GoogleAdsService);
 
             string query =
-                @"SELECT
-                    asset_set.resource_name,
-                    asset_set.hotel_property_data.hotel_center_id
+                $@"SELECT
+                    asset_set.resource_name
                 FROM asset_set
                 WHERE
                     asset_set.type = 'HOTEL_PROPERTY'
                     AND asset_set.status = 'ENABLED'
-                    AND asset_set.hotel_property_data.hotel_center_id > 0
-                ORDER BY asset_set.id
+                    AND asset_set.hotel_property_data.hotel_center_id = {hotelCenterAccountId}
                 LIMIT 1";
 
             PagedEnumerable<SearchGoogleAdsResponse, GoogleAdsRow> response =
@@ -434,16 +449,16 @@ namespace Google.Ads.GoogleAds.Examples.V26
             if (row?.AssetSet == null || string.IsNullOrEmpty(row.AssetSet.ResourceName))
             {
                 throw new InvalidOperationException(
-                    "No enabled HOTEL_PROPERTY asset set linked to a Hotel Center account was " +
-                    $"found for customer ID {customerId}. Link a Hotel Center account to Google " +
-                    "Ads before creating a Performance Max for travel goals campaign.");
+                    "No enabled HOTEL_PROPERTY asset set linked to Hotel Center account ID " +
+                    $"{hotelCenterAccountId} was found for customer ID {customerId}. Link " +
+                    $"Hotel Center account {hotelCenterAccountId} to Google Ads before creating " +
+                    "a Performance Max for travel goals campaign.");
             }
 
             string assetSetResourceName = row.AssetSet.ResourceName;
             Console.WriteLine(
                 "Found a Hotel Center-linked hotel property asset set with resource name " +
-                $"'{assetSetResourceName}' (Hotel Center ID: " +
-                $"{row.AssetSet.HotelPropertyData?.HotelCenterId}).");
+                $"'{assetSetResourceName}' (Hotel Center account ID: {hotelCenterAccountId}).");
             return assetSetResourceName;
         }
         // [END get_hotel_asset_set]
