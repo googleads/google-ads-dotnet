@@ -26,6 +26,7 @@ using System;
 using System.Collections.Generic;
 using static Google.Ads.GoogleAds.V26.Enums.AdGroupStatusEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.AdvertisingChannelTypeEnum.Types;
+using static Google.Ads.GoogleAds.V26.Enums.BudgetDeliveryMethodEnum.Types;
 using static Google.Ads.GoogleAds.V26.Enums.CampaignStatusEnum.Types;
 using static Google.Ads.GoogleAds.V26.Resources.AdGroup.Types;
 using static Google.Ads.GoogleAds.V26.Resources.AdGroup.Types.DemandGenAdGroupSettings.Types;
@@ -184,6 +185,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
         /// <param name="budgetResourceName">The temporary resource name of the budget to
         /// create.</param>
         /// <returns>A MutateOperation that creates a CampaignBudget</returns>
+        // [START add_demand_gen_campaign_budget]
         private MutateOperation CreateCampaignBudgetOperation(string budgetResourceName)
         {
             return new MutateOperation
@@ -195,7 +197,8 @@ namespace Google.Ads.GoogleAds.Examples.V26
                         Name = $"Demand Gen campaign budget {ExampleUtilities.GetRandomString()}",
 
                         // The budget period already defaults to DAILY.
-                        AmountMicros = 50000000,
+                        AmountMicros = 50_000_000,
+                        DeliveryMethod = BudgetDeliveryMethod.Standard,
 
                         // A Demand Gen campaign cannot use a shared campaign budget.
                         ExplicitlyShared = false,
@@ -207,6 +210,7 @@ namespace Google.Ads.GoogleAds.Examples.V26
                 }
             };
         }
+        // [END add_demand_gen_campaign_budget]
 
         /// <summary>
         /// Creates a MutateOperation that creates a new Campaign.
